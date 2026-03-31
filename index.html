@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperatura</title>
+</head>
+<body>
+<div>
+  <canvas id="meuGrafico"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  const ctx = document.getElementById('meuGrafico');
+  
+const meuGrafico = new Chart(ctx, {
+    type: 'line',
+    data: {
+        labels: ['10:00', '11:00', '12:00', '13:00', '14:00'], // Horários iniciais (serão atualizados)
+        datasets: [{
+            label: 'Temperatura (°C)',
+            data: [10, 12, 15, 20, 25], // Dados iniciais (serão atualizados)
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            borderColor: 'rgba(255, 99, 132, 1)',
+            borderWidth: 3
+        }]
+    },
+    options: {
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// Busca no banco e atualiza o gráfico
+async function atualizarDados() {
+    try {
+        // Faz a chamada para a API que retorna os dados do banco
+        const response = await fetch('http://seuservidor.com');
+        const dados = await response.json();
+        
+        // Atualiza os dados do gráfico
+        meuGrafico.data.labels = dados.labels;
+        meuGrafico.data.datasets[0].data = dados.valores;
+        
+        meuGrafico.update(); // Redesenha o gráfico
+    } catch (error) {
+        console.error("Erro ao buscar dados do banco:", error);
+    }
+}
+
+// de 10 em 10 faz a atualização dos dados
+setInterval(atualizarDados, 10000);
+
+// Chama a primeira vez imediatamente
+atualizarDados();
+
+</script>
+</body>
+</html>
